@@ -202,6 +202,25 @@
             <div><label for="language">Report language</label><select id="language"><option>English</option><option>Hindi</option><option>Hinglish</option></select></div>
             <div class="full"><button class="btn" type="submit">Generate sample ticket <span>→</span></button></div>
           </form>
+          <div class="full" id="history" style="margin-top:30px">
+  <h3>Maintenance Ticket History</h3>
+  <p class="notice">Tickets saved in this browser.</p>
+
+  <input
+    id="ticketSearch"
+    placeholder="Search by Ticket ID or Machine ID"
+  >
+
+  <div id="ticketHistory" style="margin-top:15px">
+    No tickets saved yet.
+  </div>
+
+  <button type="button" class="btn"
+    onclick="clearTicketHistory()"
+    style="margin-top:15px">
+    Clear history
+  </button>
+          </div>
           <div class="result" id="result" aria-live="polite">
             <h4>✓ Sample ticket created</h4>
             <dl><dt>Ticket ID</dt><dd id="outId"></dd><dt>Machine</dt><dd id="outMachine"></dd><dt>Reported issue</dt><dd id="outIssue"></dd><dt>Suggested status</dt><dd>Pending human review</dd><dt>Reported by</dt><dd id="outReporter"></dd></dl>
@@ -279,6 +298,91 @@ voiceBtn.addEventListener('click', () => {
 
   recognition.start();
 });
+    const HISTORY_KEY = 'kaamsetu_ticket_history';
+
+function getTickets() {
+  return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+}
+
+function saveTickets(tickets) {
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(tickets));
+}
+
+function renderTicketHistory() {
+  const box = document.getElementById('ticketHistory');
+  const search = document.getElementById('ticketSearch').value.toLowerCase();
+
+  const tickets = getTickets().filter(t =>
+    t.id.toLowerCase().includes(search) ||
+    t.machine.toLowerCase().includes(search)
+  );
+
+  if (!tickets.length) {
+    box.textContent = 'No matching tickets found.';
+    return;
+  }
+
+  box.innerHTML = '';
+
+  tickets.forEach((t, index) => {
+    const card = document.createElement('div');
+    card.style.cssText =
+      'border:1px solid #dce7ec;border-radius:14px;padding:15px;margin-bottom:12px;background:white';
+
+    const heading = document.createElement('h4');
+    heading.textContent = t.id + ' · ' + t.machine;
+
+    const issue = document.createElement('p');
+    issue.textContent = t.issue;
+
+    const status = document.createElement('select');
+
+    ['Pending human review', 'Reviewed', 'Completed'].forEach(s => {
+      const option = document.createElement('option');
+      option.value = s;
+      option.textContent = s;
+      status.appendChild(option);
+    });
+
+    status.value = t.status;
+
+    status.addEventListener('change', () => {
+      const all = getTickets();
+      all[index].status = status.value;
+      saveTickets(all);
+      renderTicketHistory();
+    });
+
+    card.append(heading, issue, status);
+    box.appendChild(card);
+  });
+}
+
+document.getElementById('ticketForm').addEventListener('submit', () => {
+  const ticket = {
+    id: document.getElementById('outId').textContent,
+    machine: document.getElementById('machine').value,
+    issue: document.getElementById('report').value,
+    status: 'Pending human review'
+  };
+
+  const tickets = getTickets();
+  tickets.unshift(ticket);
+  saveTickets(tickets);
+  renderTicketHistory();
+});
+
+document.getElementById('ticketSearch')
+  .addEventListener('input', renderTicketHistory);
+
+function clearTicketHistory() {
+  if (confirm('Clear all saved demo tickets?')) {
+    localStorage.removeItem(HISTORY_KEY);
+    renderTicketHistory();
+  }
+}
+
+renderTicketHistory();
   </script>
 </body>
 </html>
