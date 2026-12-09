@@ -341,6 +341,25 @@ function saveTickets(tickets) {
 
 function renderTicketHistory() {
   const allTickets = getTickets();
+  const machineSummary = document.getElementById('machineSummary');
+const machineCounts = {};
+
+allTickets.forEach(ticket => {
+  const machine = ticket.machine || 'Unknown';
+  machineCounts[machine] = (machineCounts[machine] || 0) + 1;
+});
+
+machineSummary.innerHTML = '';
+
+if (Object.keys(machineCounts).length === 0) {
+  machineSummary.textContent = 'No tickets yet.';
+} else {
+  Object.entries(machineCounts).forEach(([machine, count]) => {
+    const p = document.createElement('p');
+    p.textContent = `${machine}: ${count} ticket(s)`;
+    machineSummary.appendChild(p);
+  });
+}
 
 document.getElementById('totalTickets').textContent =
   allTickets.length;
