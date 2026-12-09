@@ -336,6 +336,19 @@ function saveTickets(tickets) {
 }
 
 function renderTicketHistory() {
+  const allTickets = getTickets();
+
+document.getElementById('totalTickets').textContent =
+  allTickets.length;
+
+document.getElementById('pendingTickets').textContent =
+  allTickets.filter(t => t.status === 'Pending human review').length;
+
+document.getElementById('reviewedTickets').textContent =
+  allTickets.filter(t => t.status === 'Reviewed').length;
+
+document.getElementById('completedTickets').textContent =
+  allTickets.filter(t => t.status === 'Completed').length;
   const box = document.getElementById('ticketHistory');
   const search = document.getElementById('ticketSearch').value.toLowerCase();
 
