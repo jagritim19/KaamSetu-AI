@@ -397,6 +397,8 @@ document.getElementById('completedTickets').textContent =
 
     const issue = document.createElement('p');
     issue.textContent = t.issue;
+    const priority = document.createElement('p');
+priority.textContent = 'Priority: ' + (t.priority || 'Medium');
 
     const status = document.createElement('select');
 
@@ -416,7 +418,7 @@ document.getElementById('completedTickets').textContent =
       renderTicketHistory();
     });
 
-    card.append(heading, issue, status);
+  card.append(heading, issue, priority, status);
     box.appendChild(card);
   });
 }
